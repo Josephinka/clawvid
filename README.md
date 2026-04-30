@@ -1,69 +1,68 @@
 # PIR Greeting Face Recognition Service
 
-A Raspberry Pi service that uses a PIR motion sensor to trigger a camera capture, identify the detected person from a trained face dataset, and react through OpenClaw, Telegram, and ElevenLabs voice output.[file:21]
+A Raspberry Pi service that uses a PIR motion sensor to trigger a camera capture, identify the detected person from a trained face dataset, and react through OpenClaw, Telegram, and ElevenLabs voice output.
 
-When motion is detected, the service takes a picture, attempts face recognition, greets known people with time-based voice prompts, and sends an alert image through Telegram/OpenClaw when the face is unknown.[file:21]
+When motion is detected, the service takes a picture, attempts face recognition, greets known people with time-based voice prompts, and sends an alert image through Telegram/OpenClaw when the face is unknown.
 
 ## Features
 
-- PIR-triggered motion detection with `wait_for_inactive(timeout=10)` handling.[file:21]
-- Camera capture using a stable video configuration.[file:21]
-- Face preprocessing pipeline with gamma correction, denoise, and CLAHE.[file:21]
-- Face matching across multiple scales with varied upsampling.[file:21]
-- Per-person cooldown handling to avoid repeated triggers.[file:21]
-- Per-person Qwen conversation history with up to 6 exchanges.[file:21]
-- Direct OpenClaw WebSocket integration and Telegram Bot API `sendPhoto` support.[file:21]
-- Notification handling in a clean fire-and-forget daemon thread.[file:21]
+- PIR-triggered motion detection with `wait_for_inactive(timeout=10)` handling.
+- Camera capture using a stable video configuration.
+- Face preprocessing pipeline with gamma correction, denoise, and CLAHE.
+- Face matching across multiple scales with varied upsampling.
+- Per-person cooldown handling to avoid repeated triggers.
+- Per-person Qwen conversation history with up to 6 exchanges.
+- Direct OpenClaw WebSocket integration and Telegram Bot API `sendPhoto` support.
+- Notification handling in a clean fire-and-forget daemon thread.
 
 ## Hardware Requirements
 
-The original guide was tested on Raspberry Pi hardware and describes the following setup:[file:21]
-
-- Raspberry Pi 5 with 4 GB RAM, though the guide notes that even a Raspberry Pi 3 should work and testing was also done on an RPi 1B.[file:21]
-- A working Raspberry Pi camera, with an IMX219-based module used in the reference setup.[file:21]
-- A PIR motion sensor.[file:21]
-- Any working audio output device or HAT; the script does not directly depend on hardware-specific audio control.[file:21]
-- An original Raspberry Pi power supply for stable power delivery.[file:21]
+The original guide was tested on Raspberry Pi hardware and describes the following setup:
+- Raspberry Pi 5 with 4 GB RAM, though the guide notes that even a Raspberry Pi 3 should work and testing was also done on an RPi 1B.
+- A working Raspberry Pi camera, with an IMX219-based module used in the reference setup.
+- A PIR motion sensor.
+- Any working audio output device or HAT; the script does not directly depend on hardware-specific audio control.
+- An original Raspberry Pi power supply for stable power delivery.
 
 ## Software Requirements
 
-The guide recommends Raspberry Pi OS Bookworm because it was found to be more stable with the required libraries.[file:21]
+The guide recommends Raspberry Pi OS Bookworm because it was found to be more stable with the required libraries.
 
-External services and credentials required by the service:[file:21]
+External services and credentials required by the service:
 
-- Qwen API key from Alibaba Cloud, or an OpenAI-compatible alternative with matching API call structure.[file:21]
-- ElevenLabs API key for text-to-speech output.[file:21]
-- OpenClaw gateway token and agent name.[file:21]
-- Telegram bot token and Telegram chat ID.[file:21]
+- Qwen API key from Alibaba Cloud, or an OpenAI-compatible alternative with matching API call structure.
+- ElevenLabs API key for text-to-speech output.
+- OpenClaw gateway token and agent name.
+- Telegram bot token and Telegram chat ID.
 
 ## Repository Setup
 
-Clone the repository to the Raspberry Pi and update package metadata:[file:21]
+Clone the repository to the Raspberry Pi and update package metadata:
 
 ```bash
 sudo apt-get update
 ```
 
-Create and activate a Python virtual environment using system site packages:[file:21]
+Create and activate a Python virtual environment using system site packages:
 
 ```bash
 python3 -m venv --system-site-packages /home/{user}/doc-env
 source /home/{user}/doc-env/bin/activate
 ```
 
-Install the Python dependencies from the repository requirements file:[file:21]
+Install the Python dependencies from the repository requirements file:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-> Note: the source guide shows `pip install -i requirements.txt`, which appears to be a typo. For a standard Python project, `pip install -r requirements.txt` is the expected command.[file:21]
+> Note: the source guide shows `pip install -i requirements.txt`, which appears to be a typo. For a standard Python project, `pip install -r requirements.txt` is the expected command.
 
 ## Prepare the Face Dataset
 
-Create a dataset directory containing one subdirectory per known person.[file:21]
+Create a dataset directory containing one subdirectory per known person.
 
-Expected layout:[file:21]
+Expected layout:
 
 ```text
 dataset/
@@ -76,91 +75,91 @@ dataset/
 └── ...
 ```
 
-For each person, add about 20 to 30 face images with different angles and lighting conditions to improve recognition quality.[file:21]
+For each person, add about 20 to 30 face images with different angles and lighting conditions to improve recognition quality.
 
 ## Train Face Embeddings
 
-Generate the trained face encodings before starting the service:[file:21]
+Generate the trained face encodings before starting the service:
 
 ```bash
 python embeddings.py
 ```
 
-This command creates the `.pickle` encodings file referenced later by the runtime service configuration.[file:21]
+This command creates the `.pickle` encodings file referenced later by the runtime service configuration.
 
 ## Configure the Service
 
-Edit the main runtime script, named in the guide as `pir_greeting_v{version_number}.py`, and set the required variables.[file:21]
+Edit the main runtime script, named in the guide as `pir_greeting_v{version_number}.py`, and set the required variables.
 
-Required configuration values:[file:21]
+Required configuration values:
 
 | Variable | Description |
 |---|---|
-| `ENCODINGS_PATH` | Path to the `.pickle` file generated by `embeddings.py`.[file:21] |
-| `QWEN_API_KEY` | API key for Qwen.[file:21] |
-| `ELEVENLABS_API_KEY` | API key for ElevenLabs.[file:21] |
-| `VOICE_ID` | ElevenLabs voice ID; `JBFqnCBsd6RMkjVDRZzb` is the default Bill voice mentioned in the guide.[file:21] |
-| `OPENCLAW_TOKEN` | OpenClaw gateway token.[file:21] |
-| `OPENCLAW_AGENT` | OpenClaw agent name; can be found in the OpenClaw directory or via `openclaw agent list`.[file:21] |
-| `TELEGRAM_BOT_TOKEN` | Telegram bot token, using the OpenClaw Telegram bot in the reference setup.[file:21] |
-| `TELEGRAM_CHAT_ID` | Telegram chat ID; the guide suggests asking the bot for the chat ID.[file:21] |
+| `ENCODINGS_PATH` | Path to the `.pickle` file generated by `embeddings.py`. |
+| `QWEN_API_KEY` | API key for Qwen.|
+| `ELEVENLABS_API_KEY` | API key for ElevenLabs.|
+| `VOICE_ID` | ElevenLabs voice ID; `JBFqnCBsd6RMkjVDRZzb` is the default Bill voice mentioned in the guide. |
+| `OPENCLAW_TOKEN` | OpenClaw gateway token. |
+| `OPENCLAW_AGENT` | OpenClaw agent name; can be found in the OpenClaw directory or via `openclaw agent list`. |
+| `TELEGRAM_BOT_TOKEN` | Telegram bot token, using the OpenClaw Telegram bot in the reference setup.|
+| `TELEGRAM_CHAT_ID` | Telegram chat ID; the guide suggests asking the bot for the chat ID. |
 
 ## Start the OpenClaw Bridge
 
-The bridge must be started before the main greeting service because it forwards local HTTP events from the PIR service to OpenClaw.[file:21]
+The bridge must be started before the main greeting service because it forwards local HTTP events from the PIR service to OpenClaw.
 
-Run the bridge as a sidecar process on the same Raspberry Pi:[file:21]
+Run the bridge as a sidecar process on the same Raspberry Pi:
 
 ```bash
 source ~/doc-env/bin/activate && python openclaw_bridge.py &
 ```
 
-According to the guide, `openclaw_bridge.py` is a lightweight local HTTP bridge that accepts POST events from the PIR service and forwards them to OpenClaw through the supported interface.[file:21]
+According to the guide, `openclaw_bridge.py` is a lightweight local HTTP bridge that accepts POST events from the PIR service and forwards them to OpenClaw through the supported interface.
 
 ## Run the Service
 
-After the bridge is running, start the main PIR greeting service:[file:21]
+After the bridge is running, start the main PIR greeting service:
 
 ```bash
 python pir_greeting_v{version}.py
 ```
 
-At runtime, the service waits for motion events, captures an image, preprocesses the face input, attempts identification, and either greets a known person or sends an alert image when the face is unknown.[file:21]
+At runtime, the service waits for motion events, captures an image, preprocesses the face input, attempts identification, and either greets a known person or sends an alert image when the face is unknown.
 
 ## Runtime Flow
 
-The service flow described in the guide is:[file:21]
+The service flow described in the guide is:
 
-1. Motion is detected by the PIR sensor.[file:21]
-2. The camera is activated and a picture is taken.[file:21]
-3. The image is preprocessed using gamma correction, denoising, and CLAHE.[file:21]
-4. The service attempts face recognition using the trained embeddings.[file:21]
-5. Known people receive a spoken greeting through ElevenLabs, with greetings varying by time of day.[file:21]
-6. Unknown visitors trigger an image alert sent through Telegram/OpenClaw.[file:21]
+1. Motion is detected by the PIR sensor.
+2. The camera is activated and a picture is taken.
+3. The image is preprocessed using gamma correction, denoising, and CLAHE.
+4. The service attempts face recognition using the trained embeddings.
+5. Known people receive a spoken greeting through ElevenLabs, with greetings varying by time of day.
+6. Unknown visitors trigger an image alert sent through Telegram/OpenClaw.
 
 ## Notes
 
-- The guide states that Qwen was chosen because it is lightweight, capable, and inexpensive.[file:21]
-- OpenAI-compatible providers can also be used if the API format matches, while other providers may require changes in the request code.[file:21]
-- Audio hardware is flexible because the script does not communicate directly with hardware-specific audio interfaces.[file:21]
+- Qwen was chosen because it is lightweight, capable, and inexpensive.
+- OpenAI-compatible providers can also be used if the API format matches, while other providers may require changes in the request code.
+- Audio hardware is flexible because the script does not communicate directly with hardware-specific audio interfaces.
 
 ## Troubleshooting
 
 ### Face recognition is unreliable
 
-- Verify that the dataset contains 20 to 30 images per person with different lighting conditions and face angles.[file:21]
-- Re-run `python embeddings.py` after adding or changing dataset images.[file:21]
-- Confirm that `ENCODINGS_PATH` points to the latest generated `.pickle` file.[file:21]
+- Verify that the dataset contains 20 to 30 images per person with different lighting conditions and face angles.
+- Re-run `python embeddings.py` after adding or changing dataset images.
+- Confirm that `ENCODINGS_PATH` points to the latest generated `.pickle` file.
 
 ### Telegram or OpenClaw notifications do not arrive
 
-- Start `openclaw_bridge.py` before launching the main service.[file:21]
-- Recheck `OPENCLAW_TOKEN`, `OPENCLAW_AGENT`, `TELEGRAM_BOT_TOKEN`, and `TELEGRAM_CHAT_ID` in the main script.[file:21]
+- Start `openclaw_bridge.py` before launching the main service.
+- Recheck `OPENCLAW_TOKEN`, `OPENCLAW_AGENT`, `TELEGRAM_BOT_TOKEN`, and `TELEGRAM_CHAT_ID` in the main script.
 
 ### Speech output does not work
 
-- Verify `ELEVENLABS_API_KEY` and `VOICE_ID`.[file:21]
-- Confirm the Raspberry Pi audio output path is working independently of the service.[file:21]
+- Verify `ELEVENLABS_API_KEY` and `VOICE_ID`.
+- Confirm the Raspberry Pi audio output path is working independently of the service.
 
 ## Example Launch Sequence
 
