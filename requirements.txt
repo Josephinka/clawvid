@@ -1,0 +1,28 @@
+# ── pir_greeting_v9.py — Python dependencies ──────────────────────────────────
+# Install into the doc-env venv (created with --system-site-packages):
+#   source ~/doc-env/bin/activate
+#   pip install -r requirements.txt
+#
+# Note: picamera2 and gpiozero come pre-installed via system packages on
+# Raspberry Pi OS — do NOT pip-install them, they need system-level libcamera.
+
+# Face recognition (dlib-based)
+face_recognition>=1.3.0
+
+# Image processing
+opencv-python>=4.9.0
+
+# Numpy (pin below 2.0 to avoid the dlib ABI mismatch you hit before)
+numpy>=1.24.0,<2.0.0
+
+# Qwen / OpenAI-compatible client
+openai>=1.14.0
+
+# ElevenLabs TTS
+elevenlabs>=1.2.0
+
+# Telegram & OpenClaw HTTP calls
+requests>=2.31.0
+
+# OpenClaw WebSocket protocol (direct gateway connection)
+websocket-client>=1.7.0
